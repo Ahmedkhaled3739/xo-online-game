@@ -4,22 +4,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091426">
 <title>XO ONLINE</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#091426;color:white;font-family:Arial,sans-serif;text-align:center;padding:22px}
-main{max-width:430px;margin:30px auto;background:#14243b;padding:22px;border-radius:20px}
-h1{color:#e8b84b}
-input,select,button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:10px;font-size:16px}
+body{
+ margin:0;background:#091426;color:white;
+ font-family:Arial,sans-serif;text-align:center;padding:18px;
+}
+main{
+ max-width:430px;margin:20px auto;background:#14243b;
+ padding:22px;border-radius:20px;
+ box-shadow:0 12px 35px #0005;
+}
+h1{color:#e8b84b;margin-top:5px}
+h2{color:#e8b84b;font-size:21px}
+input,select,button{
+ width:100%;padding:14px;margin:7px 0;
+ border:0;border-radius:10px;font-size:16px;
+}
 input,select{background:#263b57;color:white}
-button{background:#e8b84b;color:#101827;font-weight:bold;cursor:pointer}
+button{
+ background:#e8b84b;color:#101827;
+ font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#30445e;color:white}
-#board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
-.cell{aspect-ratio:1;background:#263b57;border-radius:12px;display:grid;place-items:center;font-size:42px;font-weight:bold;cursor:pointer}
+#phonePanel{
+ background:#10233a;border:1px solid #354963;
+ border-radius:16px;padding:15px;margin:18px 0;
+}
+#phonePanel p{line-height:1.7}
+#phoneMessage{overflow-wrap:anywhere}
+#recaptcha-container{
+ display:flex;justify-content:center;
+ margin:12px 0;min-height:0;
+}
+#board{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:8px;margin-top:20px;
+}
+.cell{
+ aspect-ratio:1;background:#263b57;border-radius:12px;
+ display:grid;place-items:center;font-size:42px;
+ font-weight:bold;cursor:pointer;user-select:none;
+}
 #status,#roomInfo{margin:15px 0;line-height:1.8}
-.small{font-size:12px;color:#b9c5d5}
+.small{font-size:12px;color:#b9c5d5;line-height:1.7}
+hr{border:0;border-top:1px solid #40516a;margin:18px 0}
+[hidden]{display:none!important}
 </style>
 </head>
+
 <body>
 <main>
 <h1>XO ONLINE</h1>
@@ -27,38 +64,100 @@ button{background:#e8b84b;color:#101827;font-weight:bold;cursor:pointer}
 
 <div id="loginStatus">جارٍ الاتصال...</div>
 
+<section id="phonePanel" hidden>
+ <h2>حسابك في اللعبة</h2>
+ <p class="small">
+  يمكنك الاستمرار كضيف أو ربط حسابك برقم هاتف لحفظ هويتك.
+ </p>
+
+ <input
+  id="phoneNumber"
+  type="tel"
+  inputmode="tel"
+  placeholder="+201xxxxxxxxx"
+  dir="ltr"
+  autocomplete="tel"
+ >
+
+ <button id="linkPhone">
+  ربط رقم الهاتف بحساب الضيف
+ </button>
+
+ <button id="phoneLogin" class="secondary">
+  دخول بحساب هاتف موجود
+ </button>
+
+ <div id="recaptcha-container"></div>
+
+ <div id="verifyPanel" hidden>
+  <p>أدخل رمز التحقق الذي وصلك برسالة SMS</p>
+  <input
+   id="smsCode"
+   type="text"
+   inputmode="numeric"
+   maxlength="6"
+   placeholder="رمز التحقق المكوّن من 6 أرقام"
+   dir="ltr"
+  >
+  <button id="verifyPhone">تأكيد الرمز</button>
+ </div>
+
+ <p id="phoneMessage" class="small"></p>
+ <p class="small">
+  لا تشارك رمز التحقق مع أي شخص.
+ </p>
+</section>
+
 <div id="lobby" hidden>
-<select id="difficulty">
-<option value="easy">سهل</option>
-<option value="medium">متوسط</option>
-<option value="hard">صعب</option>
-</select>
-<button id="create">إنشاء غرفة جديدة</button>
-<hr>
-<input id="roomCode" placeholder="اكتب كود الغرفة">
-<button id="join" class="secondary">دخول الغرفة</button>
+ <p class="small" id="playerInfo"></p>
+
+ <select id="difficulty">
+  <option value="easy">سهل</option>
+  <option value="medium">متوسط</option>
+  <option value="hard">صعب</option>
+ </select>
+
+ <button id="create">إنشاء غرفة جديدة</button>
+
+ <hr>
+
+ <input id="roomCode" placeholder="اكتب كود الغرفة">
+ <button id="join" class="secondary">دخول الغرفة</button>
 </div>
 
 <div id="game" hidden>
-<div id="roomInfo"></div>
-<div id="status">في انتظار اللاعب الثاني...</div>
-<div id="board"></div>
-<button id="back" class="secondary">العودة للقائمة</button>
+ <div id="roomInfo"></div>
+ <div id="status">في انتظار اللاعب الثاني...</div>
+ <div id="board"></div>
+ <button id="back" class="secondary">العودة للقائمة</button>
 </div>
+
 <p class="small">XO ONLINE • لعبة متعددة اللاعبين</p>
 </main>
 
 <script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
- getDatabase, ref, set, get, onValue, runTransaction
+ initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+ getDatabase,
+ ref,
+ runTransaction,
+ onValue
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 import {
- getAuth, signInAnonymously
+ getAuth,
+ onAuthStateChanged,
+ signInAnonymously,
+ RecaptchaVerifier,
+ linkWithPhoneNumber,
+ signInWithPhoneNumber
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+/* Firebase configuration */
 
 const firebaseConfig = {
  apiKey: "AIzaSyCqocavJC1xLqChZQhhKWbofsHYzHghpHQ",
@@ -74,11 +173,18 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app);
 
+auth.languageCode = "ar";
+
 let uid = null;
 let currentRoom = null;
 let unsubscribe = null;
 let myMark = null;
 let roomData = null;
+
+let phoneConfirmation = null;
+let phoneMode = null;
+let recaptchaVerifier = null;
+let authReady = false;
 
 const $ = id => document.getElementById(id);
 
@@ -86,25 +192,180 @@ function message(text){
  $("loginStatus").textContent = text;
 }
 
-try {
- const result = await signInAnonymously(auth);
- uid = result.user.uid;
- message("تم الاتصال باللعبة");
- $("lobby").hidden = false;
-} catch(error) {
- message("فشل الاتصال: " + error.message);
+function phoneMessage(text){
+ $("phoneMessage").textContent = text;
 }
+
+/* Authentication: keep the existing anonymous account */
+
+onAuthStateChanged(auth, async user => {
+ try {
+  if (!user) {
+   if (!authReady) {
+    message("جارٍ إنشاء حساب ضيف...");
+    await signInAnonymously(auth);
+   }
+   return;
+  }
+
+  authReady = true;
+  uid = user.uid;
+
+  $("phonePanel").hidden = false;
+  $("lobby").hidden = false;
+
+  if (user.isAnonymous) {
+   message("أنت داخل اللعبة كضيف");
+   $("playerInfo").textContent =
+    "حساب ضيف • UID: " + uid.substring(0,8);
+   $("linkPhone").hidden = false;
+  } else {
+   message("تم تسجيل الدخول بحساب الهاتف");
+   $("playerInfo").textContent =
+    "حساب هاتف • UID: " + uid.substring(0,8);
+   $("linkPhone").hidden = true;
+  }
+
+ } catch(error) {
+  message("تعذر تسجيل الدخول: " + error.message);
+ }
+});
+
+/* Phone authentication */
+
+function resetRecaptcha(){
+ if (recaptchaVerifier) {
+  recaptchaVerifier.clear();
+  recaptchaVerifier = null;
+ }
+ $("recaptcha-container").innerHTML = "";
+}
+
+async function createRecaptcha(){
+ resetRecaptcha();
+
+ recaptchaVerifier = new RecaptchaVerifier(
+  auth,
+  "recaptcha-container",
+  {
+   size: "normal",
+   "expired-callback": () => {
+    phoneMessage("انتهى التحقق. حاول إرسال الرمز مرة أخرى.");
+   }
+  }
+ );
+
+ await recaptchaVerifier.render();
+ return recaptchaVerifier;
+}
+
+async function sendPhoneCode(mode){
+ try {
+  if (!auth.currentUser) {
+   return phoneMessage("انتظر حتى يكتمل الاتصال باللعبة.");
+  }
+
+  const phone = $("phoneNumber").value.trim();
+
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+   return phoneMessage(
+    "اكتب رقم الهاتف بالصيغة الدولية، مثال: +201xxxxxxxxx"
+   );
+  }
+
+  if (mode === "link" && !auth.currentUser.isAnonymous) {
+   return phoneMessage("هذا الحساب ليس حساب ضيف.");
+  }
+
+  phoneMode = mode;
+  phoneMessage("جارٍ تجهيز التحقق...");
+
+  const verifier = await createRecaptcha();
+
+  if (mode === "link") {
+   phoneConfirmation = await linkWithPhoneNumber(
+    auth.currentUser,
+    phone,
+    verifier
+   );
+  } else {
+   phoneConfirmation = await signInWithPhoneNumber(
+    auth,
+    phone,
+    verifier
+   );
+  }
+
+  $("verifyPanel").hidden = false;
+  phoneMessage("تم إرسال رمز SMS. أدخل الرمز الذي وصلك.");
+
+ } catch(error) {
+  phoneMessage("تعذر إرسال الرمز: " + error.message);
+  resetRecaptcha();
+ }
+}
+
+async function verifyPhoneCode(){
+ try {
+  const code = $("smsCode").value.trim();
+
+  if (!/^\d{6}$/.test(code)) {
+   return phoneMessage("أدخل رمز التحقق المكوّن من 6 أرقام.");
+  }
+
+  if (!phoneConfirmation) {
+   return phoneMessage("اطلب رمز تحقق جديد أولاً.");
+  }
+
+  phoneMessage("جارٍ التحقق من الرمز...");
+
+  const result = await phoneConfirmation.confirm(code);
+
+  uid = result.user.uid;
+  phoneConfirmation = null;
+
+  $("verifyPanel").hidden = true;
+  $("smsCode").value = "";
+  phoneMessage("تم التحقق بنجاح.");
+
+  if (phoneMode === "link") {
+   message("تم ربط رقم الهاتف بحساب الضيف");
+  } else {
+   message("تم تسجيل الدخول بحساب الهاتف");
+  }
+
+  $("playerInfo").textContent =
+   "UID: " + uid.substring(0,8);
+
+  $("lobby").hidden = false;
+
+  resetRecaptcha();
+
+ } catch(error) {
+  phoneMessage("فشل التحقق: " + error.message);
+ }
+}
+
+$("linkPhone").onclick = () => sendPhoneCode("link");
+$("phoneLogin").onclick = () => sendPhoneCode("login");
+$("verifyPhone").onclick = verifyPhoneCode;
+
+/* Game rooms */
 
 function makeCode(){
  return Math.floor(100000 + Math.random()*900000).toString();
 }
 
 async function createRoom(){
- try{
-  const code = makeCode();
+ if (!uid) return alert("انتظر الاتصال باللعبة.");
+
+ try {
+  let code = makeCode();
   const roomRef = ref(db,"rooms/"+code);
+
   const result = await runTransaction(roomRef, old => {
    if(old !== null) return;
+
    return {
     hostUid:uid,
     guestUid:"",
@@ -116,108 +377,218 @@ async function createRoom(){
     createdAt:Date.now()
    };
   });
-  if(!result.committed) return alert("جرّب إنشاء غرفة مرة أخرى");
+
+  if(!result.committed) {
+   return alert("جرّب إنشاء غرفة مرة أخرى.");
+  }
+
   enterRoom(code);
- }catch(e){alert("تعذر إنشاء الغرفة: "+e.message)}
+
+ } catch(error) {
+  alert("تعذر إنشاء الغرفة: " + error.message);
+ }
 }
 
 async function joinRoom(){
+ if (!uid) return alert("انتظر الاتصال باللعبة.");
+
  const code = $("roomCode").value.trim();
- if(!/^\d{6}$/.test(code)) return alert("اكتب كودًا من 6 أرقام");
- try{
+
+ if(!/^\d{6}$/.test(code)) {
+  return alert("اكتب كودًا من 6 أرقام.");
+ }
+
+ try {
   const roomRef = ref(db,"rooms/"+code);
+
   const result = await runTransaction(roomRef, room => {
-   if(!room || room.status!=="waiting" || room.hostUid===uid || room.guestUid) return;
-   room.guestUid=uid;
-   room.status="playing";
+   if(
+    !room ||
+    room.status !== "waiting" ||
+    room.hostUid === uid ||
+    room.guestUid
+   ) return;
+
+   room.guestUid = uid;
+   room.status = "playing";
    return room;
   });
-  if(!result.committed) return alert("الغرفة غير موجودة أو ممتلئة");
+
+  if(!result.committed) {
+   return alert("الغرفة غير موجودة أو ممتلئة.");
+  }
+
   enterRoom(code);
- }catch(e){alert("تعذر دخول الغرفة: "+e.message)}
+
+ } catch(error) {
+  alert("تعذر دخول الغرفة: " + error.message);
+ }
 }
 
 function enterRoom(code){
- currentRoom=code;
- $("lobby").hidden=true;
- $("game").hidden=false;
+ currentRoom = code;
+
+ $("lobby").hidden = true;
+ $("game").hidden = false;
+
  if(unsubscribe) unsubscribe();
 
- unsubscribe=onValue(ref(db,"rooms/"+code), snapshot=>{
-  roomData=snapshot.val();
-  if(!roomData){
-   $("status").textContent="الغرفة غير موجودة";
-   return;
+ unsubscribe = onValue(
+  ref(db,"rooms/"+code),
+  snapshot => {
+   roomData = snapshot.val();
+
+   if(!roomData) {
+    $("status").textContent = "الغرفة غير موجودة";
+    return;
+   }
+
+   if(roomData.hostUid === uid) {
+    myMark = "X";
+   } else if(roomData.guestUid === uid) {
+    myMark = "O";
+   } else {
+    myMark = null;
+   }
+
+   draw();
+  },
+  error => {
+   $("status").textContent =
+    "تعذر تحميل الغرفة: " + error.message;
   }
-  myMark=roomData.hostUid===uid?"X":"O";
-  draw();
- });
+ );
 }
 
-function winnerOf(b){
- const lines=[
- [0,1,2],[3,4,5],[6,7,8],
- [0,3,6],[1,4,7],[2,5,8],
- [0,4,8],[2,4,6]
+function winnerOf(board){
+ const lines = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
  ];
+
  for(const line of lines){
-  const [a,b1,c]=line;
-  if(b[a] && b[a]===b[b1] && b[a]===b[c]) return b[a];
+  const [a,b,c] = line;
+
+  if(
+   board[a] &&
+   board[a] === board[b] &&
+   board[a] === board[c]
+  ) return board[a];
  }
+
  return "";
 }
 
 function draw(){
- const r=roomData;
- $("roomInfo").textContent="كود الغرفة: "+currentRoom+" | أنت: "+myMark;
- $("board").innerHTML="";
- r.board.forEach((mark,index)=>{
-  const cell=document.createElement("div");
-  cell.className="cell";
-  cell.textContent=mark;
-  cell.style.color=mark==="X"?"#60a5fa":"#e8b84b";
-  cell.onclick=()=>play(index);
+ const r = roomData;
+
+ $("roomInfo").textContent =
+  "كود الغرفة: " + currentRoom +
+  " | أنت: " + (myMark || "مشاهد");
+
+ $("board").innerHTML = "";
+
+ r.board.forEach((mark,index) => {
+  const cell = document.createElement("div");
+
+  cell.className = "cell";
+  cell.textContent = mark;
+  cell.style.color =
+   mark === "X" ? "#60a5fa" : "#e8b84b";
+
+  cell.onclick = () => play(index);
+
   $("board").appendChild(cell);
  });
- if(r.status==="waiting"){
-  $("status").textContent="في انتظار اللاعب الثاني...";
- }else if(r.winner==="draw"){
-  $("status").textContent="تعادل! انتهت المباراة";
- }else if(r.winner){
-  $("status").textContent=r.winner===myMark?"مبروك! أنت الفائز":"انتهت المباراة، فاز اللاعب الآخر";
- }else{
-  $("status").textContent=r.turn===uid?"دورك الآن":"انتظر دور اللاعب الآخر";
+
+ if(r.status === "waiting"){
+  $("status").textContent =
+   "في انتظار اللاعب الثاني...";
+ } else if(r.winner === "draw"){
+  $("status").textContent =
+   "تعادل! انتهت المباراة";
+ } else if(r.winner){
+  $("status").textContent =
+   r.winner === myMark
+    ? "مبروك! أنت الفائز"
+    : "انتهت المباراة، فاز اللاعب الآخر";
+ } else if(!myMark){
+  $("status").textContent =
+   "أنت لست لاعبًا في هذه الغرفة";
+ } else {
+  $("status").textContent =
+   r.turn === uid
+    ? "دورك الآن"
+    : "انتظر دور اللاعب الآخر";
  }
 }
 
 async function play(index){
- if(!roomData || roomData.status!=="playing" ||
-    roomData.turn!==uid || roomData.board[index] ||
-    roomData.winner) return;
- const roomRef=ref(db,"rooms/"+currentRoom);
- await runTransaction(roomRef,room=>{
-  if(!room || room.status!=="playing" || room.turn!==uid ||
-     room.board[index] || room.winner) return;
-  const mark=room.hostUid===uid?"X":"O";
-  room.board[index]=mark;
-  const winner=winnerOf(room.board);
-  if(winner) room.winner=winner;
-  else if(room.board.every(Boolean)) room.winner="draw";
-  else room.turn=room.hostUid===uid?room.guestUid:room.hostUid;
-  return room;
- });
+ if(
+  !roomData ||
+  !myMark ||
+  roomData.status !== "playing" ||
+  roomData.turn !== uid ||
+  roomData.board[index] ||
+  roomData.winner
+ ) return;
+
+ const roomRef = ref(db,"rooms/"+currentRoom);
+
+ try {
+  await runTransaction(roomRef, room => {
+   if(
+    !room ||
+    room.status !== "playing" ||
+    room.turn !== uid ||
+    room.board[index] ||
+    room.winner
+   ) return;
+
+   const mark =
+    room.hostUid === uid ? "X" : "O";
+
+   room.board[index] = mark;
+
+   const winner = winnerOf(room.board);
+
+   if(winner) {
+    room.winner = winner;
+   } else if(room.board.every(Boolean)) {
+    room.winner = "draw";
+   } else {
+    room.turn =
+     room.hostUid === uid
+      ? room.guestUid
+      : room.hostUid;
+   }
+
+   return room;
+  });
+
+ } catch(error) {
+  alert("تعذر تنفيذ الحركة: " + error.message);
+ }
 }
 
-$("create").onclick=createRoom;
-$("join").onclick=joinRoom;
-$("back").onclick=()=>{
+/* Buttons */
+
+$("create").onclick = createRoom;
+$("join").onclick = joinRoom;
+
+$("back").onclick = () => {
  if(unsubscribe) unsubscribe();
- unsubscribe=null;
- currentRoom=null;
- roomData=null;
- $("game").hidden=true;
- $("lobby").hidden=false;
+
+ unsubscribe = null;
+ currentRoom = null;
+ roomData = null;
+ myMark = null;
+
+ $("game").hidden = true;
+ $("lobby").hidden = false;
 };
+
 </script>
 </body>
 </html>
