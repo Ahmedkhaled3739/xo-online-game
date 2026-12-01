@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XO ONLINE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#091426;color:white;font-family:Arial,sans-serif;text-align:center;padding:22px}
+main{max-width:430px;margin:30px auto;background:#14243b;padding:22px;border-radius:20px}
+h1{color:#e8b84b}
+input,select,button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:10px;font-size:16px}
+input,select{background:#263b57;color:white}
+button{background:#e8b84b;color:#101827;font-weight:bold;cursor:pointer}
+.secondary{background:#30445e;color:white}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.cell{aspect-ratio:1;background:#263b57;border-radius:12px;display:grid;place-items:center;font-size:42px;font-weight:bold;cursor:pointer}
+#status,#roomInfo{margin:15px 0;line-height:1.8}
+.small{font-size:12px;color:#b9c5d5}
+</style>
+</head>
+<body>
+<main>
+<h1>XO ONLINE</h1>
+<p>العب مع صديقك أونلاين</p>
+
+<div id="loginStatus">جارٍ الاتصال...</div>
+
+<div id="lobby" hidden>
+<select id="difficulty">
+<option value="easy">سهل</option>
+<option value="medium">متوسط</option>
+<option value="hard">صعب</option>
+</select>
+<button id="create">إنشاء غرفة جديدة</button>
+<hr>
+<input id="roomCode" placeholder="اكتب كود الغرفة">
+<button id="join" class="secondary">دخول الغرفة</button>
+</div>
+
+<div id="game" hidden>
+<div id="roomInfo"></div>
+<div id="status">في انتظار اللاعب الثاني...</div>
+<div id="board"></div>
+<button id="back" class="secondary">العودة للقائمة</button>
+</div>
+<p class="small">XO ONLINE • لعبة متعددة اللاعبين</p>
+</main>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+ getDatabase, ref, set, get, onValue, runTransaction
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+import {
+ getAuth, signInAnonymously
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCqocavJC1xLqChZQhhKWbofsHYzHghpHQ",
+ authDomain: "sample-firebase-ai-app-e8368.firebaseapp.com",
+ databaseURL: "https://sample-firebase-ai-app-e8368-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId: "sample-firebase-ai-app-e8368",
+ storageBucket: "sample-firebase-ai-app-e8368.firebasestorage.app",
+ messagingSenderId: "342670564811",
+ appId: "1:342670564811:web:e94a5baf9f111f81392a4e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+
+let uid = null;
+let currentRoom = null;
+let unsubscribe = null;
+let myMark = null;
+let roomData = null;
+
+const $ = id => document.getElementById(id);
+
+function message(text){
+ $("loginStatus").textContent = text;
+}
+
+try {
+ const result = await signInAnonymously(auth);
+ uid = result.user.uid;
+ message("تم الاتصال باللعبة");
+ $("lobby").hidden = false;
+} catch(error) {
+ message("فشل الاتصال: " + error.message);
+}
+
+function makeCode(){
+ return Math.floor(100000 + Math.random()*900000).toString();
+}
+
+async function createRoom(){
+ try{
+  const code = makeCode();
+  const roomRef = ref(db,"rooms/"+code);
+  const result = await runTransaction(roomRef, old => {
+   if(old !== null) return;
+   return {
+    hostUid:uid,
+    guestUid:"",
+    status:"waiting",
+    turn:uid,
+    board:["","","","","","","","",""],
+    difficulty:$("difficulty").value,
+    winner:"",
+    createdAt:Date.now()
+   };
+  });
+  if(!result.committed) return alert("جرّب إنشاء غرفة مرة أخرى");
+  enterRoom(code);
+ }catch(e){alert("تعذر إنشاء الغرفة: "+e.message)}
+}
+
+async function joinRoom(){
+ const code = $("roomCode").value.trim();
+ if(!/^\d{6}$/.test(code)) return alert("اكتب كودًا من 6 أرقام");
+ try{
+  const roomRef = ref(db,"rooms/"+code);
+  const result = await runTransaction(roomRef, room => {
+   if(!room || room.status!=="waiting" || room.hostUid===uid || room.guestUid) return;
+   room.guestUid=uid;
+   room.status="playing";
+   return room;
+  });
+  if(!result.committed) return alert("الغرفة غير موجودة أو ممتلئة");
+  enterRoom(code);
+ }catch(e){alert("تعذر دخول الغرفة: "+e.message)}
+}
+
+function enterRoom(code){
+ currentRoom=code;
+ $("lobby").hidden=true;
+ $("game").hidden=false;
+ if(unsubscribe) unsubscribe();
+
+ unsubscribe=onValue(ref(db,"rooms/"+code), snapshot=>{
+  roomData=snapshot.val();
+  if(!roomData){
+   $("status").textContent="الغرفة غير موجودة";
+   return;
+  }
+  myMark=roomData.hostUid===uid?"X":"O";
+  draw();
+ });
+}
+
+function winnerOf(b){
+ const lines=[
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+ ];
+ for(const line of lines){
+  const [a,b1,c]=line;
+  if(b[a] && b[a]===b[b1] && b[a]===b[c]) return b[a];
+ }
+ return "";
+}
+
+function draw(){
+ const r=roomData;
+ $("roomInfo").textContent="كود الغرفة: "+currentRoom+" | أنت: "+myMark;
+ $("board").innerHTML="";
+ r.board.forEach((mark,index)=>{
+  const cell=document.createElement("div");
+  cell.className="cell";
+  cell.textContent=mark;
+  cell.style.color=mark==="X"?"#60a5fa":"#e8b84b";
+  cell.onclick=()=>play(index);
+  $("board").appendChild(cell);
+ });
+ if(r.status==="waiting"){
+  $("status").textContent="في انتظار اللاعب الثاني...";
+ }else if(r.winner==="draw"){
+  $("status").textContent="تعادل! انتهت المباراة";
+ }else if(r.winner){
+  $("status").textContent=r.winner===myMark?"مبروك! أنت الفائز":"انتهت المباراة، فاز اللاعب الآخر";
+ }else{
+  $("status").textContent=r.turn===uid?"دورك الآن":"انتظر دور اللاعب الآخر";
+ }
+}
+
+async function play(index){
+ if(!roomData || roomData.status!=="playing" ||
+    roomData.turn!==uid || roomData.board[index] ||
+    roomData.winner) return;
+ const roomRef=ref(db,"rooms/"+currentRoom);
+ await runTransaction(roomRef,room=>{
+  if(!room || room.status!=="playing" || room.turn!==uid ||
+     room.board[index] || room.winner) return;
+  const mark=room.hostUid===uid?"X":"O";
+  room.board[index]=mark;
+  const winner=winnerOf(room.board);
+  if(winner) room.winner=winner;
+  else if(room.board.every(Boolean)) room.winner="draw";
+  else room.turn=room.hostUid===uid?room.guestUid:room.hostUid;
+  return room;
+ });
+}
+
+$("create").onclick=createRoom;
+$("join").onclick=joinRoom;
+$("back").onclick=()=>{
+ if(unsubscribe) unsubscribe();
+ unsubscribe=null;
+ currentRoom=null;
+ roomData=null;
+ $("game").hidden=true;
+ $("lobby").hidden=false;
+};
+</script>
+</body>
+</html>
