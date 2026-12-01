@@ -4,854 +4,824 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#091426">
+<meta name="theme-color" content="#081426">
 <title>XO ONLINE</title>
 
 <style>
+:root{
+  --bg:#081426;
+  --card:#122640;
+  --panel:#192f4b;
+  --gold:#efbd52;
+  --text:#f5f7fb;
+  --muted:#aebdd0;
+  --border:#304966;
+}
 *{box-sizing:border-box}
 body{
- margin:0;padding:18px;background:#091426;color:#fff;
- font-family:Arial,sans-serif;text-align:center;
- min-height:100vh;
+  margin:0;
+  min-height:100vh;
+  padding:18px;
+  background:
+    radial-gradient(circle at 50% 0%,#1b3658 0,transparent 45%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  text-align:center;
 }
 main{
- width:100%;max-width:440px;margin:20px auto;
- padding:22px;background:#14243b;border-radius:22px;
- box-shadow:0 15px 40px #0005;
+  width:100%;
+  max-width:480px;
+  margin:20px auto;
+  padding:24px;
+  background:rgba(18,38,64,.97);
+  border:1px solid var(--border);
+  border-radius:25px;
+  box-shadow:0 20px 60px #0006;
 }
-h1{color:#e8b84b;font-size:34px;margin:5px}
-h2{color:#e8b84b;font-size:21px}
-p{line-height:1.7}
+.logo{
+  color:var(--gold);
+  font-size:38px;
+  font-weight:900;
+  letter-spacing:2px;
+  margin:5px;
+}
+.subtitle{color:var(--muted);font-size:13px}
+h2{color:var(--gold);font-size:22px}
+p{line-height:1.8}
 input,select,button{
- width:100%;padding:14px;margin:7px 0;
- border:0;border-radius:11px;font-size:16px;
+  width:100%;
+  padding:15px;
+  margin:7px 0;
+  border:0;
+  border-radius:13px;
+  font-size:16px;
 }
-input,select{background:#263b57;color:white}
-input::placeholder{color:#aebbd0}
+input,select{
+  color:white;
+  background:#263e5c;
+  outline:1px solid transparent;
+}
+input:focus{outline:1px solid var(--gold)}
+input::placeholder{color:#aebdd0}
 button{
- background:#e8b84b;color:#101827;
- font-weight:bold;cursor:pointer;
+  background:var(--gold);
+  color:#142238;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
 }
+button:active{transform:scale(.98)}
 button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#30445e;color:white}
-.auth-card{
- background:#1b304b;border:1px solid #40516b;
- border-radius:15px;padding:15px;margin:12px 0;
+.secondary{background:#304967;color:white}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:16px;
+  margin:13px 0;
 }
-.auth-card button{margin-top:9px}
-.panel{
- background:#10233a;border:1px solid #354963;
- border-radius:15px;padding:15px;margin:15px 0;
-}
-.small{font-size:12px;color:#b9c5d5;line-height:1.8}
 .notice{
- background:#263b57;padding:11px;border-radius:10px;
- margin:10px 0;font-size:13px;line-height:1.7;
- overflow-wrap:anywhere;
+  background:#263e5c;
+  border:1px solid #3a5471;
+  border-radius:13px;
+  padding:12px;
+  margin:12px 0;
+  font-size:13px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
 }
+.small{font-size:12px;color:var(--muted);line-height:1.8}
 .link{
- color:#e8b84b;background:none;border:0;
- padding:8px;cursor:pointer;text-decoration:underline;
+  background:transparent;
+  color:var(--gold);
+  text-decoration:underline;
+  padding:8px;
 }
-#recaptcha-container{
- display:flex;justify-content:center;
- margin:12px 0;min-height:0;
+.tabs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin-bottom:15px;
 }
+.tabs button{font-size:13px;padding:12px 5px}
+.tabs .secondary{background:#304967}
 #board{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:8px;margin-top:20px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin:20px 0;
 }
 .cell{
- aspect-ratio:1;background:#263b57;border-radius:12px;
- display:grid;place-items:center;font-size:42px;
- font-weight:bold;cursor:pointer;user-select:none;
+  aspect-ratio:1;
+  background:#263e5c;
+  border:1px solid #405a78;
+  border-radius:15px;
+  display:grid;
+  place-items:center;
+  font-size:43px;
+  font-weight:bold;
+  cursor:pointer;
+  user-select:none;
 }
-#status,#roomInfo{margin:15px 0;line-height:1.8}
-hr{border:0;border-top:1px solid #40516a;margin:18px 0}
+.cell:active{background:#385575}
+#status,#roomInfo{line-height:1.9;margin:12px 0}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 [hidden]{display:none!important}
+.footer{margin-top:22px;color:#8194ad;font-size:11px}
+@media(max-width:420px){
+  body{padding:9px}
+  main{padding:17px;margin:8px auto}
+  .logo{font-size:32px}
+}
 </style>
 </head>
 
 <body>
 <main>
 
-<h1>XO ONLINE</h1>
-<p class="small">العب مع أصدقائك أونلاين</p>
+<div class="logo">XO ONLINE</div>
+<p class="subtitle">العب مع أصدقائك في أي مكان</p>
 
 <div id="globalMessage" class="notice">
- جارٍ تجهيز اللعبة...
+جارٍ تجهيز اللعبة...
 </div>
 
-<!-- شاشة طرق الدخول -->
+<!-- شاشة الدخول -->
 <section id="authScreen" hidden>
+  <h2>مرحبًا بك في XO ONLINE</h2>
+  <p class="small">اختر طريقة الدخول وابدأ اللعب</p>
 
-<h2>مرحبًا بك في اللعبة</h2>
-<p class="small">اختر طريقة تسجيل الدخول المناسبة لك</p>
+  <div class="card">
+    <h2>✉️ البريد الإلكتروني</h2>
+    <p class="small">إنشاء حساب وتسجيل الدخول واستعادة كلمة المرور</p>
+    <button id="showEmail">المتابعة بالبريد الإلكتروني</button>
+  </div>
 
-<div class="auth-card">
- <h2>📱 رقم الهاتف</h2>
- <p class="small">الدخول باستخدام رمز تحقق SMS</p>
- <button id="showPhone">الدخول برقم الهاتف</button>
-</div>
-
-<div class="auth-card">
- <h2>✉️ البريد الإلكتروني</h2>
- <p class="small">إنشاء حساب أو تسجيل الدخول أو استعادة كلمة المرور</p>
- <button id="showEmail">الدخول بالبريد الإلكتروني</button>
-</div>
-
-<div class="auth-card">
- <h2>👤 الدخول كضيف</h2>
- <p class="small">العب مباشرة بدون تسجيل</p>
- <button id="guestLogin">الدخول كضيف</button>
-</div>
-
-</section>
-
-<!-- شاشة الهاتف -->
-<section id="phoneScreen" hidden>
-
-<button class="link" id="phoneBack">← رجوع</button>
-
-<h2>الدخول برقم الهاتف</h2>
-<p class="small">
- أدخل رقم هاتفك بالصيغة الدولية، وسنرسل لك رمز تحقق.
-</p>
-
-<div class="panel">
- <input id="phoneNumber" type="tel"
-  inputmode="tel" autocomplete="tel"
-  placeholder="+201xxxxxxxxx" dir="ltr">
-
- <button id="sendPhoneCode">إرسال رمز SMS</button>
-
- <div id="recaptcha-container"></div>
-
- <div id="phoneVerifyPanel" hidden>
-  <input id="smsCode" type="text"
-   inputmode="numeric" maxlength="6"
-   placeholder="رمز التحقق المكوّن من 6 أرقام"
-   dir="ltr">
-  <button id="verifyPhone">تأكيد الرمز والدخول</button>
- </div>
-
- <div id="phoneMessage" class="notice"></div>
-</div>
-
-<p class="small">
- إذا كان لديك حساب ضيف مفتوح، يمكن ربط الهاتف به للحفاظ على نفس UID.
-</p>
+  <div class="card">
+    <h2>👤 الدخول كضيف</h2>
+    <p class="small">ادخل مباشرة بدون إنشاء حساب</p>
+    <button id="guestLogin">الدخول كضيف</button>
+  </div>
 </section>
 
 <!-- شاشة البريد -->
 <section id="emailScreen" hidden>
+  <button class="link" id="emailBack">← رجوع</button>
+  <h2>حساب البريد الإلكتروني</h2>
 
-<button class="link" id="emailBack">← رجوع</button>
+  <div class="card">
+    <div class="tabs">
+      <button id="tabLogin">تسجيل الدخول</button>
+      <button id="tabSignup" class="secondary">إنشاء حساب</button>
+      <button id="tabReset" class="secondary">استعادة</button>
+    </div>
 
-<h2>البريد الإلكتروني</h2>
+    <!-- تسجيل الدخول -->
+    <div id="loginPanel">
+      <input id="loginEmail" type="email"
+        autocomplete="email" placeholder="البريد الإلكتروني" dir="ltr">
+      <input id="loginPassword" type="password"
+        autocomplete="current-password" placeholder="كلمة المرور">
+      <button id="emailLogin">تسجيل الدخول</button>
+    </div>
 
-<div class="panel">
+    <!-- إنشاء حساب -->
+    <div id="signupPanel" hidden>
+      <input id="signupEmail" type="email"
+        autocomplete="email" placeholder="البريد الإلكتروني" dir="ltr">
+      <input id="signupPassword" type="password"
+        autocomplete="new-password" placeholder="كلمة المرور - 6 أحرف على الأقل">
+      <input id="signupPassword2" type="password"
+        autocomplete="new-password" placeholder="تأكيد كلمة المرور">
+      <button id="emailSignup">إنشاء حساب جديد</button>
+    </div>
 
- <div id="emailTabs">
-  <button id="tabLogin">تسجيل الدخول</button>
-  <button id="tabSignup" class="secondary">إنشاء حساب</button>
-  <button id="tabReset" class="secondary">نسيت كلمة المرور؟</button>
- </div>
+    <!-- استعادة كلمة المرور -->
+    <div id="resetPanel" hidden>
+      <input id="resetEmail" type="email"
+        autocomplete="email" placeholder="البريد الإلكتروني" dir="ltr">
+      <button id="resetPassword">إرسال رابط استعادة كلمة المرور</button>
+    </div>
 
- <div id="emailLoginPanel">
-  <input id="loginEmail" type="email"
-   autocomplete="email" placeholder="البريد الإلكتروني" dir="ltr">
-  <input id="loginPassword" type="password"
-   autocomplete="current-password" placeholder="كلمة المرور">
-  <button id="emailLogin">تسجيل الدخول</button>
- </div>
-
- <div id="emailSignupPanel" hidden>
-  <input id="signupEmail" type="email"
-   autocomplete="email" placeholder="البريد الإلكتروني" dir="ltr">
-  <input id="signupPassword" type="password"
-   autocomplete="new-password" placeholder="كلمة المرور (6 أحرف على الأقل)">
-  <input id="signupPassword2" type="password"
-   autocomplete="new-password" placeholder="تأكيد كلمة المرور">
-  <button id="emailSignup">إنشاء حساب جديد</button>
- </div>
-
- <div id="emailResetPanel" hidden>
-  <input id="resetEmail" type="email"
-   autocomplete="email" placeholder="البريد الإلكتروني" dir="ltr">
-  <button id="resetPassword">إرسال رابط استعادة كلمة المرور</button>
- </div>
-
- <div id="emailMessage" class="notice"></div>
-</div>
+    <div id="emailMessage" class="notice">
+      اختر العملية التي تريد تنفيذها.
+    </div>
+  </div>
 </section>
 
 <!-- قائمة اللعب -->
 <section id="lobby" hidden>
+  <h2>قائمة اللعب</h2>
+  <div id="playerInfo" class="notice"></div>
 
-<h2>قائمة اللعب</h2>
-<div id="playerInfo" class="notice"></div>
+  <button id="resendVerification" class="secondary" hidden>
+    إعادة إرسال تأكيد البريد
+  </button>
 
-<select id="difficulty">
- <option value="easy">سهل</option>
- <option value="medium">متوسط</option>
- <option value="hard">صعب</option>
-</select>
+  <div class="card">
+    <h2>إنشاء غرفة</h2>
+    <p class="small">أنشئ غرفة وشارك كودها مع صديقك</p>
+    <button id="create">إنشاء غرفة جديدة</button>
+  </div>
 
-<button id="create">إنشاء غرفة جديدة</button>
+  <div class="card">
+    <h2>الانضمام إلى غرفة</h2>
+    <input id="roomCode" inputmode="numeric"
+      maxlength="6" placeholder="اكتب كود الغرفة">
+    <button id="join" class="secondary">دخول الغرفة</button>
+  </div>
 
-<hr>
-
-<input id="roomCode" inputmode="numeric"
- placeholder="اكتب كود الغرفة" maxlength="6">
-
-<button id="join" class="secondary">دخول الغرفة</button>
-
-<button id="changeAccount" class="secondary">
- تغيير طريقة الدخول
-</button>
+  <button id="changeAccount" class="secondary">
+    تسجيل الخروج وتغيير الحساب
+  </button>
 </section>
 
-<!-- شاشة المباراة -->
+<!-- المباراة -->
 <section id="game" hidden>
- <div id="roomInfo"></div>
- <div id="status">في انتظار اللاعب الثاني...</div>
- <div id="board"></div>
- <button id="back" class="secondary">العودة للقائمة</button>
+  <h2>المباراة</h2>
+  <div id="roomInfo" class="notice"></div>
+  <div id="status" class="notice">في انتظار اللاعبين...</div>
+  <div id="board"></div>
+  <button id="back" class="secondary">العودة للقائمة</button>
 </section>
 
-<p class="small">XO ONLINE • لعبة متعددة اللاعبين</p>
-
+<div class="footer">XO ONLINE • لعبة متعددة اللاعبين</div>
 </main>
 
 <script type="module">
 
-import {
- initializeApp
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
- getDatabase,
- ref,
- runTransaction,
- onValue
+  getDatabase,
+  ref,
+  runTransaction,
+  onValue
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 import {
- getAuth,
- onAuthStateChanged,
- signInAnonymously,
- RecaptchaVerifier,
- linkWithPhoneNumber,
- signInWithPhoneNumber,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- sendPasswordResetEmail,
- sendEmailVerification,
- EmailAuthProvider,
- linkWithCredential,
- signOut,
- setPersistence,
- browserLocalPersistence
+  getAuth,
+  onAuthStateChanged,
+  signInAnonymously,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
+  EmailAuthProvider,
+  linkWithCredential,
+  signOut,
+  setPersistence,
+  browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-/* إعداد Firebase الحالي */
+/* إعدادات مشروع Firebase الحالي */
 
 const firebaseConfig = {
- apiKey: "AIzaSyCqocavJC1xLQChZQhhKWbofsHYzHghpHQ",
- authDomain: "sample-firebase-ai-app-e8368.firebaseapp.com",
- databaseURL: "https://sample-firebase-ai-app-e8368-default-rtdb.europe-west1.firebasedatabase.app",
- projectId: "sample-firebase-ai-app-e8368",
- storageBucket: "sample-firebase-ai-app-e8368.firebasestorage.app",
- messagingSenderId: "342670564811",
- appId: "1:342670564811:web:e94a5baf9f111f81392a4e"
+  apiKey: "AIzaSyCqocavJC1xLQChZQhhKWbofsHYzHghpHQ",
+  authDomain: "sample-firebase-ai-app-e8368.firebaseapp.com",
+  databaseURL: "https://sample-firebase-ai-app-e8368-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "sample-firebase-ai-app-e8368",
+  storageBucket: "sample-firebase-ai-app-e8368.firebasestorage.app",
+  messagingSenderId: "342670564811",
+  appId: "1:342670564811:web:e94a5baf9f111f81392a4e"
 };
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const auth = getAuth(app);
-
-auth.languageCode = "ar";
 
 const $ = id => document.getElementById(id);
 
+let app, db, auth;
 let uid = null;
 let currentRoom = null;
 let unsubscribe = null;
 let myMark = null;
 let roomData = null;
-
-let phoneConfirmation = null;
-let phoneMode = null;
-let recaptchaVerifier = null;
-let authInitialized = false;
 let authBusy = false;
 
-function globalMessage(text){
- $("globalMessage").textContent = text;
+function globalMessage(message){
+  $("globalMessage").textContent = message;
 }
 
-function emailMessage(text){
- $("emailMessage").textContent = text;
-}
-
-function phoneMessage(text){
- $("phoneMessage").textContent = text;
+function emailMessage(message){
+  $("emailMessage").textContent = message;
 }
 
 function showScreen(name){
- $("authScreen").hidden = name !== "auth";
- $("phoneScreen").hidden = name !== "phone";
- $("emailScreen").hidden = name !== "email";
- $("lobby").hidden = name !== "lobby";
- $("game").hidden = name !== "game";
+  $("authScreen").hidden = name !== "auth";
+  $("emailScreen").hidden = name !== "email";
+  $("lobby").hidden = name !== "lobby";
+  $("game").hidden = name !== "game";
 }
 
 function showEmailTab(tab){
- $("emailLoginPanel").hidden = tab !== "login";
- $("emailSignupPanel").hidden = tab !== "signup";
- $("emailResetPanel").hidden = tab !== "reset";
+  $("loginPanel").hidden = tab !== "login";
+  $("signupPanel").hidden = tab !== "signup";
+  $("resetPanel").hidden = tab !== "reset";
 
- $("tabLogin").className =
-  tab === "login" ? "" : "secondary";
+  $("tabLogin").className =
+    tab === "login" ? "" : "secondary";
+  $("tabSignup").className =
+    tab === "signup" ? "" : "secondary";
+  $("tabReset").className =
+    tab === "reset" ? "" : "secondary";
 
- $("tabSignup").className =
-  tab === "signup" ? "" : "secondary";
-
- $("tabReset").className =
-  tab === "reset" ? "" : "secondary";
-
- emailMessage("");
+  emailMessage("");
 }
+
+/* رسائل أخطاء Firebase */
 
 function errorText(error){
- const messages = {
-  "auth/invalid-email":"البريد الإلكتروني غير صحيح.",
-  "auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.",
-  "auth/email-already-in-use":"هذا البريد مسجل بالفعل. استخدم تسجيل الدخول.",
-  "auth/weak-password":"كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
-  "auth/user-not-found":"لا يوجد حساب بهذا البريد.",
-  "auth/wrong-password":"كلمة المرور غير صحيحة.",
-  "auth/too-many-requests":"محاولات كثيرة. حاول لاحقًا.",
-  "auth/invalid-phone-number":"رقم الهاتف غير صحيح. استخدم الصيغة الدولية.",
-  "auth/invalid-verification-code":"رمز التحقق غير صحيح.",
-  "auth/code-expired":"انتهت صلاحية الرمز. اطلب رمزًا جديدًا.",
-  "auth/captcha-check-failed":"فشل اختبار التحقق. أعد المحاولة.",
-  "auth/quota-exceeded":"تم تجاوز حد إرسال الرسائل.",
-  "auth/operation-not-allowed":"طريقة الدخول غير مفعّلة في Firebase.",
-  "auth/account-exists-with-different-credential":"هذا الرقم أو البريد مرتبط بطريقة دخول أخرى.",
-  "auth/credential-already-in-use":"بيانات الدخول مرتبطة بحساب آخر.",
-  "auth/network-request-failed":"تحقق من اتصال الإنترنت."
- };
+  const code = error?.code || "";
 
- return messages[error.code] ||
-  "حدث خطأ: " + error.message;
+  const messages = {
+    "auth/invalid-api-key":
+      "مفتاح Firebase API غير صحيح. راجع إعدادات تطبيق الويب.",
+    "auth/api-key-not-valid":
+      "مفتاح API غير صالح أو عليه قيود تمنع استخدام Firebase Authentication.",
+    "auth/operation-not-allowed":
+      "تسجيل البريد الإلكتروني وكلمة المرور غير مفعّل في Firebase.",
+    "auth/invalid-email":
+      "صيغة البريد الإلكتروني غير صحيحة.",
+    "auth/email-already-in-use":
+      "هذا البريد مسجل بالفعل. استخدم تسجيل الدخول.",
+    "auth/weak-password":
+      "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
+    "auth/invalid-credential":
+      "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "auth/user-not-found":
+      "لا يوجد حساب بهذا البريد الإلكتروني.",
+    "auth/wrong-password":
+      "كلمة المرور غير صحيحة.",
+    "auth/too-many-requests":
+      "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+    "auth/network-request-failed":
+      "تعذر الاتصال. تحقق من الإنترنت.",
+    "auth/unauthorized-domain":
+      "رابط الموقع غير مضاف إلى النطاقات المسموح بها في Firebase.",
+    "auth/credential-already-in-use":
+      "هذا البريد مرتبط بحساب آخر بالفعل.",
+    "auth/provider-already-linked":
+      "هذا الحساب مرتبط بالبريد الإلكتروني بالفعل.",
+    "auth/requires-recent-login":
+      "سجّل الدخول مرة أخرى ثم حاول."
+  };
+
+  return messages[code] ||
+    "خطأ Firebase: " + code +
+    (error?.message ? " - " + error.message : "");
 }
 
-/* مراقبة حالة تسجيل الدخول */
+/* مراقبة حالة الحساب */
 
-onAuthStateChanged(auth, async user => {
- uid = user ? user.uid : null;
+function startAuthListener(){
+  onAuthStateChanged(auth, user => {
+    uid = user ? user.uid : null;
 
- if(user){
-  authInitialized = true;
+    if(user){
+      showScreen("lobby");
 
-  showScreen("lobby");
+      $("playerInfo").textContent =
+        (user.isAnonymous ? "حساب ضيف" : "حساب بريد إلكتروني") +
+        " • UID: " + user.uid.substring(0,8);
 
-  $("playerInfo").textContent =
-   (user.isAnonymous ? "حساب ضيف" : "حساب مسجل") +
-   " • UID: " + uid.substring(0,8);
+      $("resendVerification").hidden =
+        user.isAnonymous || user.emailVerified;
 
-  globalMessage(
-   user.isAnonymous
-    ? "تم الدخول كضيف بنجاح"
-    : "تم تسجيل الدخول بنجاح"
-  );
+      if(user.isAnonymous){
+        globalMessage("تم الدخول كضيف بنجاح.");
+      }else if(user.emailVerified){
+        globalMessage("تم تسجيل الدخول والبريد مؤكد.");
+      }else{
+        globalMessage("تم تسجيل الدخول. يُفضّل تأكيد بريدك الإلكتروني.");
+      }
 
- }else{
-  authInitialized = true;
-  showScreen("auth");
-  globalMessage("اختر طريقة الدخول للعبة");
- }
-});
+    }else{
+      showScreen("auth");
+      globalMessage("اختر طريقة الدخول للعبة.");
+      $("resendVerification").hidden = true;
+    }
+  }, error => {
+    globalMessage(errorText(error));
+  });
+}
 
 /* الدخول كضيف */
 
 async function guestLogin(){
- if(authBusy) return;
+  if(authBusy) return;
 
- try{
-  authBusy = true;
-  globalMessage("جارٍ الدخول كضيف...");
+  try{
+    authBusy = true;
+    globalMessage("جارٍ تسجيل الدخول كضيف...");
 
-  if(auth.currentUser){
-   if(auth.currentUser.isAnonymous){
-    showScreen("lobby");
-    return;
-   }
-  }else{
-   await signInAnonymously(auth);
+    if(auth.currentUser){
+      if(auth.currentUser.isAnonymous){
+        showScreen("lobby");
+      }else{
+        globalMessage("يوجد حساب مسجل بالفعل.");
+      }
+      return;
+    }
+
+    await signInAnonymously(auth);
+
+  }catch(error){
+    globalMessage(errorText(error));
+  }finally{
+    authBusy = false;
   }
-
- }catch(error){
-  globalMessage(errorText(error));
- }finally{
-  authBusy = false;
- }
 }
 
-/* البريد الإلكتروني */
-
-async function emailLogin(){
- if(authBusy) return;
-
- const email = $("loginEmail").value.trim();
- const password = $("loginPassword").value;
-
- if(!email || !password){
-  return emailMessage("اكتب البريد وكلمة المرور.");
- }
-
- try{
-  authBusy = true;
-  emailMessage("جارٍ تسجيل الدخول...");
-
-  await signInWithEmailAndPassword(auth,email,password);
-
-  emailMessage("تم تسجيل الدخول بنجاح.");
-
- }catch(error){
-  emailMessage(errorText(error));
- }finally{
-  authBusy = false;
- }
-}
+/* إنشاء حساب بالبريد */
 
 async function emailSignup(){
- if(authBusy) return;
+  if(authBusy) return;
 
- const email = $("signupEmail").value.trim();
- const password = $("signupPassword").value;
- const password2 = $("signupPassword2").value;
+  const email = $("signupEmail").value.trim();
+  const password = $("signupPassword").value;
+  const password2 = $("signupPassword2").value;
 
- if(!email || !password || !password2){
-  return emailMessage("أكمل جميع البيانات.");
- }
+  if(!email || !password || !password2){
+    return emailMessage("أكمل جميع البيانات.");
+  }
 
- if(password.length < 6){
-  return emailMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
- }
+  if(password.length < 6){
+    return emailMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+  }
 
- if(password !== password2){
-  return emailMessage("كلمتا المرور غير متطابقتين.");
- }
-
- try{
-  authBusy = true;
-  emailMessage("جارٍ إنشاء الحساب...");
-
-  let result;
-
-  if(auth.currentUser && auth.currentUser.isAnonymous){
-   const credential =
-    EmailAuthProvider.credential(email,password);
-
-   result = await linkWithCredential(
-    auth.currentUser,
-    credential
-   );
-  }else{
-   result = await createUserWithEmailAndPassword(
-    auth,email,password
-   );
+  if(password !== password2){
+    return emailMessage("كلمتا المرور غير متطابقتين.");
   }
 
   try{
-   await sendEmailVerification(result.user);
-   emailMessage("تم إنشاء الحساب وإرسال رسالة تأكيد إلى بريدك.");
-  }catch(verificationError){
-   emailMessage(
-    "تم إنشاء الحساب، لكن تعذر إرسال رسالة التأكيد: " +
-    errorText(verificationError)
-   );
+    authBusy = true;
+    emailMessage("جارٍ إنشاء الحساب...");
+
+    let result;
+
+    if(auth.currentUser?.isAnonymous){
+      const credential =
+        EmailAuthProvider.credential(email,password);
+
+      result = await linkWithCredential(
+        auth.currentUser,
+        credential
+      );
+    }else{
+      result = await createUserWithEmailAndPassword(
+        auth,email,password
+      );
+    }
+
+    try{
+      await sendEmailVerification(result.user);
+
+      emailMessage(
+        "تم إنشاء الحساب وإرسال رسالة تأكيد إلى بريدك. افحص الوارد والرسائل غير المرغوب فيها."
+      );
+    }catch(error){
+      emailMessage(
+        "تم إنشاء الحساب، لكن تعذر إرسال رسالة التأكيد. " +
+        errorText(error)
+      );
+    }
+
+  }catch(error){
+    emailMessage(errorText(error));
+  }finally{
+    authBusy = false;
+  }
+}
+
+/* تسجيل الدخول بالبريد */
+
+async function emailLogin(){
+  if(authBusy) return;
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  if(!email || !password){
+    return emailMessage("اكتب البريد الإلكتروني وكلمة المرور.");
   }
 
- }catch(error){
-  emailMessage(errorText(error));
- }finally{
-  authBusy = false;
- }
+  try{
+    authBusy = true;
+    emailMessage("جارٍ تسجيل الدخول...");
+
+    const result = await signInWithEmailAndPassword(
+      auth,email,password
+    );
+
+    if(!result.user.emailVerified){
+      emailMessage(
+        "تم تسجيل الدخول، لكن البريد غير مؤكد. يمكنك إعادة إرسال رسالة التأكيد من قائمة اللعب."
+      );
+    }else{
+      emailMessage("تم تسجيل الدخول بنجاح.");
+    }
+
+  }catch(error){
+    emailMessage(errorText(error));
+  }finally{
+    authBusy = false;
+  }
 }
+
+/* إعادة إرسال تأكيد البريد */
+
+async function resendVerification(){
+  const user = auth.currentUser;
+
+  if(!user || user.isAnonymous){
+    return globalMessage("لا يوجد حساب بريد مسجل حاليًا.");
+  }
+
+  if(user.emailVerified){
+    return globalMessage("بريدك الإلكتروني مؤكد بالفعل.");
+  }
+
+  try{
+    await sendEmailVerification(user);
+    globalMessage("تم إرسال رسالة تأكيد جديدة. افحص بريدك.");
+  }catch(error){
+    globalMessage(errorText(error));
+  }
+}
+
+/* استعادة كلمة المرور */
 
 async function resetPassword(){
- if(authBusy) return;
+  if(authBusy) return;
 
- const email = $("resetEmail").value.trim();
+  const email = $("resetEmail").value.trim();
 
- if(!email){
-  return emailMessage("اكتب بريدك الإلكتروني.");
- }
-
- try{
-  authBusy = true;
-  emailMessage("جارٍ إرسال رابط استعادة كلمة المرور...");
-
-  await sendPasswordResetEmail(auth,email);
-
-  emailMessage(
-   "تم طلب إرسال رابط استعادة كلمة المرور. افحص البريد الوارد والرسائل غير المرغوب فيها."
-  );
-
- }catch(error){
-  emailMessage(errorText(error));
- }finally{
-  authBusy = false;
- }
-}
-
-/* تسجيل الهاتف و SMS */
-
-function clearRecaptcha(){
- if(recaptchaVerifier){
-  recaptchaVerifier.clear();
-  recaptchaVerifier = null;
- }
- $("recaptcha-container").innerHTML = "";
-}
-
-async function makeRecaptcha(){
- clearRecaptcha();
-
- recaptchaVerifier = new RecaptchaVerifier(
-  auth,
-  "recaptcha-container",
-  {size:"normal"}
- );
-
- await recaptchaVerifier.render();
-
- return recaptchaVerifier;
-}
-
-async function sendPhoneCode(){
- if(authBusy) return;
-
- const phone = $("phoneNumber").value.trim();
-
- if(!/^\+[1-9]\d{7,14}$/.test(phone)){
-  return phoneMessage(
-   "اكتب رقم الهاتف بالصيغة الدولية، مثال: +201xxxxxxxxx"
-  );
- }
-
- try{
-  authBusy = true;
-  phoneMessage("جارٍ تجهيز إرسال رسالة SMS...");
-
-  const verifier = await makeRecaptcha();
-
-  phoneMode =
-   auth.currentUser && auth.currentUser.isAnonymous
-    ? "link"
-    : "login";
-
-  if(phoneMode === "link"){
-   phoneConfirmation = await linkWithPhoneNumber(
-    auth.currentUser,
-    phone,
-    verifier
-   );
-  }else{
-   phoneConfirmation = await signInWithPhoneNumber(
-    auth,
-    phone,
-    verifier
-   );
+  if(!email){
+    return emailMessage("اكتب بريدك الإلكتروني أولًا.");
   }
 
-  $("phoneVerifyPanel").hidden = false;
+  try{
+    authBusy = true;
+    emailMessage("جارٍ إرسال رابط الاستعادة...");
 
-  phoneMessage(
-   "تم إرسال طلب رمز SMS. أدخل الرمز الذي وصلك."
-  );
+    await sendPasswordResetEmail(auth,email);
 
- }catch(error){
-  phoneMessage(errorText(error));
-  clearRecaptcha();
- }finally{
-  authBusy = false;
- }
+    emailMessage(
+      "تم طلب إرسال رابط استعادة كلمة المرور. افحص البريد الوارد والرسائل غير المرغوب فيها."
+    );
+
+  }catch(error){
+    emailMessage(errorText(error));
+  }finally{
+    authBusy = false;
+  }
 }
 
-async function verifyPhone(){
- if(authBusy) return;
-
- const code = $("smsCode").value.trim();
-
- if(!/^\d{6}$/.test(code)){
-  return phoneMessage("اكتب رمز التحقق المكوّن من 6 أرقام.");
- }
-
- if(!phoneConfirmation){
-  return phoneMessage("اطلب رمز تحقق جديد أولاً.");
- }
-
- try{
-  authBusy = true;
-  phoneMessage("جارٍ تأكيد الرمز...");
-
-  const result = await phoneConfirmation.confirm(code);
-
-  uid = result.user.uid;
-  phoneConfirmation = null;
-
-  $("phoneVerifyPanel").hidden = true;
-  $("smsCode").value = "";
-
-  phoneMessage("تم تأكيد رقم الهاتف بنجاح.");
-  globalMessage("تم الدخول باستخدام رقم الهاتف.");
-
-  clearRecaptcha();
-  showScreen("lobby");
-
- }catch(error){
-  phoneMessage(errorText(error));
- }finally{
-  authBusy = false;
- }
-}
-
-/* إنشاء الغرف والانضمام */
+/* إنشاء كود الغرفة */
 
 function makeCode(){
- return Math.floor(100000 + Math.random()*900000).toString();
+  return Math.floor(100000 + Math.random()*900000).toString();
 }
+
+/* إنشاء غرفة */
 
 async function createRoom(){
- if(!uid) return alert("سجّل الدخول أولاً.");
+  if(!uid) return alert("سجّل الدخول أولًا.");
 
- try{
-  const code = makeCode();
-  const roomRef = ref(db,"rooms/"+code);
+  try{
+    let created = false;
+    let code = "";
 
-  const result = await runTransaction(roomRef,old=>{
-   if(old !== null) return;
+    for(let attempt=0; attempt<5; attempt++){
+      code = makeCode();
 
-   return {
-    hostUid:uid,
-    guestUid:"",
-    status:"waiting",
-    turn:uid,
-    board:["","","","","","","","",""],
-    difficulty:$("difficulty").value,
-    winner:"",
-    createdAt:Date.now()
-   };
-  });
+      const roomRef = ref(db,"rooms/"+code);
 
-  if(!result.committed){
-   return alert("تعذر إنشاء الغرفة. حاول مرة أخرى.");
+      const result = await runTransaction(roomRef,old=>{
+        if(old !== null) return;
+
+        return {
+          hostUid:uid,
+          guestUid:"",
+          status:"waiting",
+          turn:uid,
+          board:["","","","","","","","",""],
+          winner:"",
+          createdAt:Date.now()
+        };
+      });
+
+      if(result.committed){
+        created = true;
+        break;
+      }
+    }
+
+    if(!created){
+      return alert("تعذر إنشاء الغرفة. حاول مرة أخرى.");
+    }
+
+    enterRoom(code);
+
+  }catch(error){
+    alert("خطأ إنشاء الغرفة: " + errorText(error));
   }
-
-  enterRoom(code);
-
- }catch(error){
-  alert("تعذر إنشاء الغرفة: "+error.message);
- }
 }
+
+/* الانضمام إلى غرفة */
 
 async function joinRoom(){
- if(!uid) return alert("سجّل الدخول أولاً.");
+  if(!uid) return alert("سجّل الدخول أولًا.");
 
- const code = $("roomCode").value.trim();
+  const code = $("roomCode").value.trim();
 
- if(!/^\d{6}$/.test(code)){
-  return alert("اكتب كودًا صحيحًا من 6 أرقام.");
- }
-
- try{
-  const roomRef = ref(db,"rooms/"+code);
-
-  const result = await runTransaction(roomRef,room=>{
-   if(
-    !room ||
-    room.status !== "waiting" ||
-    room.hostUid === uid ||
-    room.guestUid
-   ) return;
-
-   room.guestUid = uid;
-   room.status = "playing";
-
-   return room;
-  });
-
-  if(!result.committed){
-   return alert("الغرفة غير موجودة أو ممتلئة.");
+  if(!/^\d{6}$/.test(code)){
+    return alert("اكتب كود الغرفة المكوّن من 6 أرقام.");
   }
 
-  enterRoom(code);
+  try{
+    const roomRef = ref(db,"rooms/"+code);
 
- }catch(error){
-  alert("تعذر دخول الغرفة: "+error.message);
- }
+    const result = await runTransaction(roomRef,room=>{
+      if(
+        !room ||
+        room.status !== "waiting" ||
+        room.hostUid === uid ||
+        room.guestUid
+      ){
+        return;
+      }
+
+      room.guestUid = uid;
+      room.status = "playing";
+      return room;
+    });
+
+    if(!result.committed){
+      return alert("الغرفة غير موجودة أو ممتلئة.");
+    }
+
+    enterRoom(code);
+
+  }catch(error){
+    alert("خطأ دخول الغرفة: " + errorText(error));
+  }
 }
+
+/* فتح الغرفة ومتابعة تحديثاتها */
 
 function enterRoom(code){
- currentRoom = code;
+  currentRoom = code;
+  showScreen("game");
 
- showScreen("game");
+  if(unsubscribe) unsubscribe();
 
- if(unsubscribe) unsubscribe();
+  unsubscribe = onValue(
+    ref(db,"rooms/"+code),
+    snapshot=>{
+      roomData = snapshot.val();
 
- unsubscribe = onValue(
-  ref(db,"rooms/"+code),
-  snapshot=>{
-   roomData = snapshot.val();
+      if(!roomData){
+        $("status").textContent = "الغرفة غير موجودة.";
+        return;
+      }
 
-   if(!roomData){
-    $("status").textContent = "الغرفة غير موجودة.";
-    return;
-   }
+      if(roomData.hostUid === uid){
+        myMark = "X";
+      }else if(roomData.guestUid === uid){
+        myMark = "O";
+      }else{
+        myMark = null;
+      }
 
-   if(roomData.hostUid === uid){
-    myMark = "X";
-   }else if(roomData.guestUid === uid){
-    myMark = "O";
-   }else{
-    myMark = null;
-   }
-
-   draw();
-  },
-  error=>{
-   $("status").textContent =
-    "تعذر الاتصال بالغرفة: "+error.message;
-  }
- );
+      draw();
+    },
+    error=>{
+      $("status").textContent =
+        "تعذر الاتصال بالغرفة: " + error.message;
+    }
+  );
 }
 
-/* منطق XO */
+/* تحديد الفائز */
 
 function winnerOf(board){
- const lines = [
-  [0,1,2],[3,4,5],[6,7,8],
-  [0,3,6],[1,4,7],[2,5,8],
-  [0,4,8],[2,4,6]
- ];
+  const lines = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
 
- for(const line of lines){
-  const [a,b,c] = line;
-
-  if(
-   board[a] &&
-   board[a] === board[b] &&
-   board[a] === board[c]
-  ){
-   return board[a];
+  for(const [a,b,c] of lines){
+    if(
+      board[a] &&
+      board[a] === board[b] &&
+      board[a] === board[c]
+    ){
+      return board[a];
+    }
   }
- }
 
- return "";
+  return "";
 }
+
+/* رسم اللوحة */
 
 function draw(){
- const r = roomData;
+  const r = roomData;
 
- $("roomInfo").textContent =
-  "كود الغرفة: "+currentRoom+
-  " | أنت: "+(myMark || "مشاهد");
+  $("roomInfo").textContent =
+    "كود الغرفة: " + currentRoom +
+    " | علامتك: " + (myMark || "مشاهد");
 
- $("board").innerHTML = "";
+  $("board").innerHTML = "";
 
- (r.board || []).forEach((mark,index)=>{
-  const cell = document.createElement("div");
+  (r.board || []).forEach((mark,index)=>{
+    const cell = document.createElement("div");
 
-  cell.className = "cell";
-  cell.textContent = mark;
-  cell.style.color =
-   mark === "X" ? "#60a5fa" : "#e8b84b";
+    cell.className = "cell";
+    cell.textContent = mark;
+    cell.style.color =
+      mark === "X" ? "#60a5fa" : "#efbd52";
 
-  cell.onclick = ()=>play(index);
+    cell.onclick = ()=>play(index);
 
-  $("board").appendChild(cell);
- });
-
- if(r.status === "waiting"){
-  $("status").textContent = "في انتظار اللاعب الثاني...";
- }else if(r.winner === "draw"){
-  $("status").textContent = "تعادل! انتهت المباراة.";
- }else if(r.winner){
-  $("status").textContent =
-   r.winner === myMark
-    ? "مبروك! أنت الفائز."
-    : "انتهت المباراة، فاز اللاعب الآخر.";
- }else if(!myMark){
-  $("status").textContent = "أنت لست لاعبًا في هذه الغرفة.";
- }else{
-  $("status").textContent =
-   r.turn === uid
-    ? "دورك الآن."
-    : "انتظر دور اللاعب الآخر.";
- }
-}
-
-async function play(index){
- if(
-  !roomData ||
-  !myMark ||
-  roomData.status !== "playing" ||
-  roomData.turn !== uid ||
-  roomData.board[index] ||
-  roomData.winner
- ) return;
-
- const roomRef = ref(db,"rooms/"+currentRoom);
-
- try{
-  await runTransaction(roomRef,room=>{
-   if(
-    !room ||
-    room.status !== "playing" ||
-    room.turn !== uid ||
-    room.board[index] ||
-    room.winner
-   ) return;
-
-   const mark =
-    room.hostUid === uid ? "X" : "O";
-
-   room.board[index] = mark;
-
-   const winner = winnerOf(room.board);
-
-   if(winner){
-    room.winner = winner;
-   }else if(room.board.every(Boolean)){
-    room.winner = "draw";
-   }else{
-    room.turn =
-     room.hostUid === uid
-      ? room.guestUid
-      : room.hostUid;
-   }
-
-   return room;
+    $("board").appendChild(cell);
   });
 
- }catch(error){
-  alert("تعذر تنفيذ الحركة: "+error.message);
- }
+  if(r.status === "waiting"){
+    $("status").textContent = "في انتظار اللاعب الثاني...";
+  }else if(r.winner === "draw"){
+    $("status").textContent = "تعادل! انتهت المباراة.";
+  }else if(r.winner){
+    $("status").textContent =
+      r.winner === myMark
+        ? "مبروك! أنت الفائز."
+        : "انتهت المباراة، فاز اللاعب الآخر.";
+  }else if(!myMark){
+    $("status").textContent = "أنت لست لاعبًا في هذه الغرفة.";
+  }else{
+    $("status").textContent =
+      r.turn === uid ? "دورك الآن." : "انتظر دور اللاعب الآخر.";
+  }
 }
 
-/* تغيير الحساب */
+/* تنفيذ الحركة */
 
-async function changeAccount(){
- if(!confirm(
-  "هل تريد تسجيل الخروج والعودة إلى طرق الدخول؟ تأكد أنك ربطت حساب الضيف قبل الخروج."
- )) return;
+async function play(index){
+  if(
+    !roomData ||
+    !myMark ||
+    roomData.status !== "playing" ||
+    roomData.turn !== uid ||
+    roomData.board[index] ||
+    roomData.winner
+  ) return;
 
- try{
+  try{
+    await runTransaction(
+      ref(db,"rooms/"+currentRoom),
+      room=>{
+        if(
+          !room ||
+          room.status !== "playing" ||
+          room.turn !== uid ||
+          room.board[index] ||
+          room.winner
+        ){
+          return;
+        }
+
+        const mark =
+          room.hostUid === uid ? "X" : "O";
+
+        room.board[index] = mark;
+
+        const winner = winnerOf(room.board);
+
+        if(winner){
+          room.winner = winner;
+        }else if(room.board.every(Boolean)){
+          room.winner = "draw";
+        }else{
+          room.turn =
+            room.hostUid === uid
+              ? room.guestUid
+              : room.hostUid;
+        }
+
+        return room;
+      }
+    );
+
+  }catch(error){
+    alert("تعذر تنفيذ الحركة: " + errorText(error));
+  }
+}
+
+/* العودة إلى القائمة */
+
+function backToLobby(){
   if(unsubscribe) unsubscribe();
 
   unsubscribe = null;
@@ -859,34 +829,50 @@ async function changeAccount(){
   roomData = null;
   myMark = null;
 
-  await signOut(auth);
+  showScreen("lobby");
+}
 
-  showScreen("auth");
+/* تسجيل الخروج */
 
- }catch(error){
-  alert(errorText(error));
- }
+async function changeAccount(){
+  const user = auth.currentUser;
+
+  if(user?.isAnonymous){
+    const ok = confirm(
+      "أنت تستخدم حساب ضيف. تسجيل الخروج قد يفقدك إمكانية العودة لنفس الحساب. هل تريد المتابعة؟"
+    );
+
+    if(!ok) return;
+  }else{
+    if(!confirm("هل تريد تسجيل الخروج؟")) return;
+  }
+
+  try{
+    if(unsubscribe) unsubscribe();
+
+    unsubscribe = null;
+    currentRoom = null;
+    roomData = null;
+    myMark = null;
+
+    await signOut(auth);
+    showScreen("auth");
+
+  }catch(error){
+    globalMessage(errorText(error));
+  }
 }
 
 /* ربط الأزرار */
 
-$("showPhone").onclick = ()=>{
- showScreen("phone");
- phoneMessage("أدخل رقمك لإرسال رمز التحقق.");
-};
-
 $("showEmail").onclick = ()=>{
- showScreen("email");
- showEmailTab("login");
+  showScreen("email");
+  showEmailTab("login");
 };
 
-$("phoneBack").onclick = ()=>{
- clearRecaptcha();
- phoneConfirmation = null;
- showScreen("auth");
+$("emailBack").onclick = ()=>{
+  showScreen("auth");
 };
-
-$("emailBack").onclick = ()=>showScreen("auth");
 
 $("guestLogin").onclick = guestLogin;
 
@@ -897,32 +883,38 @@ $("tabReset").onclick = ()=>showEmailTab("reset");
 $("emailLogin").onclick = emailLogin;
 $("emailSignup").onclick = emailSignup;
 $("resetPassword").onclick = resetPassword;
-
-$("sendPhoneCode").onclick = sendPhoneCode;
-$("verifyPhone").onclick = verifyPhone;
+$("resendVerification").onclick = resendVerification;
 
 $("create").onclick = createRoom;
 $("join").onclick = joinRoom;
 $("changeAccount").onclick = changeAccount;
+$("back").onclick = backToLobby;
 
-$("back").onclick = ()=>{
- if(unsubscribe) unsubscribe();
+/* تشغيل التطبيق */
 
- unsubscribe = null;
- currentRoom = null;
- roomData = null;
- myMark = null;
+async function startApp(){
+  try{
+    app = initializeApp(firebaseConfig);
+    db = getDatabase(app);
+    auth = getAuth(app);
 
- showScreen("lobby");
-};
+    auth.languageCode = "ar";
 
-/* بدء التطبيق */
+    await setPersistence(auth,browserLocalPersistence);
 
-try{
- await setPersistence(auth,browserLocalPersistence);
-}catch(error){
- globalMessage("تعذر حفظ جلسة الدخول: "+error.message);
+    globalMessage("تم الاتصال بإعدادات Firebase. جارٍ فحص الحساب...");
+
+    startAuthListener();
+
+  }catch(error){
+    globalMessage(
+      "تعذر تشغيل Firebase: " + errorText(error)
+    );
+    console.error("Firebase startup error:",error);
+  }
 }
+
+startApp();
 
 </script>
 </body>
